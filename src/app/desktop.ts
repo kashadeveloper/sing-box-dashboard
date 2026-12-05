@@ -311,6 +311,7 @@ export interface DesktopHost {
     select(id: string): Promise<void>;
     readContent(id: string): Promise<string>;
     writeContent(id: string, content: string): Promise<void>;
+    reload(id: string): Promise<void>;
     updateRemote(id: string): Promise<void>;
     pickImportFile(): Promise<{ fileName: string; data: Uint8Array } | null>;
     exportFile(id: string): Promise<boolean>;

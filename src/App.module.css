@@ -8,6 +8,8 @@
 }
 
 .sidebar {
+  position: relative;
+  z-index: var(--z-sticky-header);
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
@@ -24,6 +26,10 @@
   flex-direction: column;
   gap: var(--space-px);
   padding: 0 var(--space-10) var(--space-14);
+}
+
+.sidebar-brand-mark {
+  display: none;
 }
 
 .sidebar-brand-version {
@@ -76,6 +82,17 @@
 
 .nav-item :global(.badge) {
   margin-inline-start: auto;
+}
+
+.nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-picker-compact-icon {
+  display: none;
 }
 
 .server-picker {
@@ -331,5 +348,164 @@
 
   .content {
       min-height: 0;
+    }
+}
+
+@media (min-width: 721px) {
+  .sidebar {
+      gap: var(--space-4);
+      width: var(--sidebar-width-compact);
+      padding: var(--space-16) var(--space-8) var(--space-12);
+    }
+
+  .sidebar-brand {
+      align-items: center;
+      padding: 0 0 var(--space-12);
+    }
+
+  .sidebar-brand-name,
+  .sidebar-brand-version {
+      display: none;
+    }
+
+  .sidebar-brand-mark {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      font-family: var(--font-serif);
+      font-size: var(--text-lg);
+      font-weight: var(--weight-semibold);
+      line-height: 1;
+      color: var(--text);
+      background: var(--hover);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+  .nav-item {
+      position: relative;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      margin-inline: auto;
+    }
+
+  .nav-label {
+      display: none;
+    }
+
+  .nav-item :global(.badge) {
+      position: absolute;
+      inset-inline-end: 2px;
+      top: 2px;
+      justify-content: center;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 var(--space-4);
+      font-size: var(--text-2xs);
+      line-height: 15px;
+    }
+
+  .nav-item::after,
+  .server-picker-button::after {
+      position: absolute;
+      top: 50%;
+      left: calc(100% + 10px);
+      z-index: var(--z-menu);
+      visibility: hidden;
+      width: max-content;
+      padding: var(--space-4) var(--space-10);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-medium);
+      line-height: 1.4;
+      color: var(--text);
+      white-space: nowrap;
+      pointer-events: none;
+      content: attr(data-tooltip);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-overlay);
+      opacity: 0;
+      transform: translateY(-50%) translateX(-4px);
+      transition:
+        opacity var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+  .nav-item:hover::after,
+  .nav-item:focus-visible::after,
+  .server-picker-button:hover::after,
+  .server-picker-button:focus-visible::after {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+  .server-picker-button[aria-expanded="true"]::after {
+      display: none;
+    }
+
+  [dir="rtl"] .nav-item::after,
+  [dir="rtl"] .server-picker-button::after {
+      right: calc(100% + 10px);
+      left: auto;
+      transform: translateY(-50%) translateX(4px);
+    }
+
+  [dir="rtl"] .nav-item:hover::after,
+  [dir="rtl"] .nav-item:focus-visible::after,
+  [dir="rtl"] .server-picker-button:hover::after,
+  [dir="rtl"] .server-picker-button:focus-visible::after {
+      transform: translateY(-50%) translateX(0);
+    }
+
+  .server-picker {
+      padding-top: var(--space-8);
+    }
+
+  .server-picker-button {
+      position: relative;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      margin-inline: auto;
+    }
+
+  .server-picker-text,
+  .server-picker-button > :global(.icon):last-child {
+      display: none;
+    }
+
+  .server-picker-compact-icon {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+  .server-picker-compact-dot {
+      position: absolute;
+      inset-inline-end: -3px;
+      bottom: -2px;
+      width: 8px;
+      height: 8px;
+      border: 2px solid var(--surface);
+    }
+
+  .server-picker :global(.menu) {
+      right: auto;
+      left: calc(100% + 10px);
+      width: max-content;
+      min-width: 200px;
+    }
+
+  [dir="rtl"] .server-picker :global(.menu) {
+      right: calc(100% + 10px);
+      left: auto;
     }
 }

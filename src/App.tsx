@@ -22,6 +22,7 @@ import {
   saveAccentPreference,
   saveThemePreference,
   useApi,
+  useIsMobile,
   useNow,
   watchSystemTheme,
   type AccentPreference,
@@ -686,6 +687,7 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
   const host = useDesktopHost();
   const localHost = useLocalDesktopHost();
   const { t, language } = useI18n();
+  const isMobile = useIsMobile();
   const route = props.route;
   const serviceStatus = useStream(api.serviceStatus);
   const groups = useStream(api.groups);
@@ -839,13 +841,16 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
       type="button"
       key={page}
       className={cx(styles.navItem, active && styles.active)}
+      aria-label={isMobile ? undefined : title}
+      aria-current={active ? "page" : undefined}
+      data-tooltip={title}
       onClick={() => {
         setMenuOpen(false);
         navigate(page);
       }}
     >
-      <Icon name={icon} />
-      {title}
+      <Icon name={icon} size={isMobile ? 16 : 22} />
+      <span className={styles.navLabel}>{title}</span>
       {accessory}
     </button>
   );
@@ -956,10 +961,7 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
         {host !== null ? (
           <nav className={styles.sidebar}>
             <div className={styles.sidebarTitlebar} />
-            <div className={styles.sidebarBrand}>
-              sing-box
-              {serverInfo && <span className={styles.sidebarBrandVersion}>{serverInfo.version}</span>}
-            </div>
+            <SidebarBrand version={serverInfo?.version} />
             {started ? (
               <>
                 {navItem("overview", t("Overview"), "dashboard", route.page === "overview")}
@@ -973,10 +975,7 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
           </nav>
         ) : (
           <nav className={cx(styles.sidebar, menuOpen && styles.open)}>
-            <div className={styles.sidebarBrand}>
-              sing-box
-              {serverInfo && <span className={styles.sidebarBrandVersion}>{serverInfo.version}</span>}
-            </div>
+            <SidebarBrand version={serverInfo?.version} />
             {navItem("overview", t("Overview"), "dashboard", route.page === "overview")}
             {hasGroups && navItem("groups", t("Groups"), "folder", route.page === "groups")}
             {started && navItem("connections", t("Connections"), "swap_vert", route.page === "connections")}
@@ -1062,6 +1061,21 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
   );
 }
 
+function SidebarBrand(props: { version?: string }) {
+  return (
+    <div
+      className={styles.sidebarBrand}
+      title={props.version ? `sing-box ${props.version}` : "sing-box"}
+    >
+      <span className={styles.sidebarBrandMark} aria-hidden="true">
+        s
+      </span>
+      <span className={styles.sidebarBrandName}>sing-box</span>
+      {props.version && <span className={styles.sidebarBrandVersion}>{props.version}</span>}
+    </div>
+  );
+}
+
 function ServerPicker(props: {
   serversState: ServersState;
   onServersChange: (state: ServersState) => void;
@@ -1081,7 +1095,21 @@ function ServerPicker(props: {
 
   return (
     <div className={styles.serverPicker} ref={ref}>
-      <button type="button" className={styles.serverPickerButton} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        className={styles.serverPickerButton}
+        aria-expanded={open}
+        aria-label={serverDisplayName(active)}
+        data-tooltip={serverDisplayName(active)}
+        onClick={() => setOpen(!open)}
+      >
+        <span className={styles.serverPickerCompactIcon} aria-hidden="true">
+          <Icon name="dns" size={20} />
+          <StateDot
+            tone={props.connected ? "good" : undefined}
+            className={styles.serverPickerCompactDot}
+          />
+        </span>
         <span className={styles.serverPickerText}>
           <span className={styles.serverPickerLine}>
             <StateDot tone={props.connected ? "good" : undefined} className={styles.serverDot} />
