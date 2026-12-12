@@ -8,16 +8,25 @@ import { IconButton } from "./ui";
 interface ToolbarSlots {
   lead: HTMLElement | null;
   end: HTMLElement | null;
+  redesign: boolean;
 }
 
-const ToolbarSlotsContext = createContext<ToolbarSlots>({ lead: null, end: null });
+const ToolbarSlotsContext = createContext<ToolbarSlots>({
+  lead: null,
+  end: null,
+  redesign: false,
+});
 
 export function ToolbarSlotsProvider(props: {
   lead: HTMLElement | null;
   end: HTMLElement | null;
+  redesign?: boolean;
   children: ReactNode;
 }) {
-  const value = useMemo(() => ({ lead: props.lead, end: props.end }), [props.lead, props.end]);
+  const value = useMemo(
+    () => ({ lead: props.lead, end: props.end, redesign: props.redesign === true }),
+    [props.lead, props.end, props.redesign],
+  );
   return <ToolbarSlotsContext.Provider value={value}>{props.children}</ToolbarSlotsContext.Provider>;
 }
 
@@ -29,7 +38,7 @@ export function PageHeader(props: {
   const host = useDesktopHost();
   const slots = useContext(ToolbarSlotsContext);
 
-  if (host !== null) {
+  if (host !== null || slots.redesign) {
     const back =
       props.back !== undefined ? (
         <IconButton aria-label={props.back.label} onClick={props.back.onClick}>

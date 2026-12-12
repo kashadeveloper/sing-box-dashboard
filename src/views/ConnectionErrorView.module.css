@@ -91,3 +91,12 @@
 [dir="rtl"] .connection-error-switch-item :global(.settings-row-chevron) :global(.icon) {
   transform: scaleX(-1);
 }
+
+.connection-error-picker {
+  width: 100%;
+  margin-bottom: var(--space-16);
+}
+
+.connection-error-picker :global(.select) {
+  width: 100%;
+}

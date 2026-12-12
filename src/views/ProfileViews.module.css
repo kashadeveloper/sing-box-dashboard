@@ -426,3 +426,87 @@
   color: var(--text-secondary);
   background: var(--neutral-soft);
 }
+
+.profile-compact {
+  display: flex;
+  gap: var(--space-8);
+  align-items: stretch;
+  min-height: 60px;
+  padding: var(--space-8);
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-card);
+}
+
+.profile-compact-selector {
+  display: flex;
+  flex: 1;
+  gap: var(--space-10);
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-4) var(--space-8);
+  color: var(--rd-text);
+  text-align: start;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--rd-radius-row);
+}
+
+.profile-compact-selector:hover {
+  background: var(--rd-chip-strong);
+}
+
+.profile-compact-selector > :global(.icon):first-child {
+  flex-shrink: 0;
+  color: var(--rd-icon);
+}
+
+.profile-compact-selector > :global(.icon):last-child {
+  flex-shrink: 0;
+  color: var(--rd-text-faint);
+}
+
+.profile-compact-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-compact-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--rd-text-md);
+  font-weight: var(--rd-weight-semibold);
+  color: var(--rd-text);
+  white-space: nowrap;
+}
+
+.profile-compact-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--rd-text-sm);
+  color: var(--rd-text-secondary);
+  white-space: nowrap;
+}
+
+.profile-compact-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  align-items: center;
+  padding-inline-start: var(--space-6);
+  border-inline-start: 1px solid var(--rd-border);
+}
+
+.profile-picker-header-actions {
+  display: inline-flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.edit-content-button {
+  width: 100%;
+  margin-bottom: var(--space-12);
+}

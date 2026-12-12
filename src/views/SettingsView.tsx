@@ -11,7 +11,7 @@ import {
 } from "../api/config";
 import { formatBytes } from "../api/format";
 import { useStream } from "../api/stream";
-import { navigate, useApi, type AccentPreference, type ThemePreference } from "../app/context";
+import { navigate, useApi } from "../app/context";
 import { useDesktopHost, useLocalDesktopHost } from "../app/desktop";
 import type { DesktopHost, DesktopSettingsState, DesktopUpdateTrack } from "../app/desktop";
 import {
@@ -24,7 +24,7 @@ import { LanguageSelect, useI18n } from "../app/i18n";
 import { Icon } from "../components/Icon";
 import { PageHeader } from "../components/PageHeader";
 import { ReachabilityIndicator, useServerReachability } from "../components/ReachabilityIndicator";
-import { Button, Dialog, Field, IconButton, MenuItem, MenuLink, NavRow, SecretInput, Select, Spinner, ThemeMenu, ThemeSelect, useContextMenu } from "../components/ui";
+import { Button, Dialog, Field, IconButton, MenuItem, MenuLink, NavRow, SecretInput, Select, Spinner, useContextMenu } from "../components/ui";
 import {
   DEFAULT_DARK_THEME_NAME,
   DEFAULT_LIGHT_THEME_NAME,
@@ -113,29 +113,15 @@ export function SettingsView() {
   );
 }
 
-export function AppSettingsView(props: {
-  theme: ThemePreference;
-  onThemeChange: (theme: ThemePreference) => void;
-  accent: AccentPreference;
-  onAccentChange: (accent: AccentPreference) => void;
-}) {
+export function AppSettingsView() {
   const host = useDesktopHost();
   if (host === null) {
     return null;
   }
-  return <AppSettingsContent host={host} {...props} />;
+  return <AppSettingsContent host={host} />;
 }
 
-function AppSettingsContent({
-  host,
-  ...preferences
-}: {
-  host: DesktopHost;
-  theme: ThemePreference;
-  onThemeChange: (theme: ThemePreference) => void;
-  accent: AccentPreference;
-  onAccentChange: (accent: AccentPreference) => void;
-}) {
+function AppSettingsContent({ host }: { host: DesktopHost }) {
   const { t } = useI18n();
   const [settings, setSettings] = useState<DesktopSettingsState | null>(null);
   const [cacheSize, setCacheSize] = useState<number | null>(null);
@@ -194,14 +180,6 @@ function AppSettingsContent({
               <div className="settings-row">
                 <span className="settings-row-label">{t("Language")}</span>
                 <LanguageSelect />
-              </div>
-              <div className="settings-row">
-                <span className="settings-row-label">{t("Appearance")}</span>
-                <ThemeSelect theme={preferences.theme} onChange={preferences.onThemeChange} />
-              </div>
-              <div className="settings-row">
-                <span className="settings-row-label">{t("Theme")}</span>
-                <ThemeMenu accent={preferences.accent} onChange={preferences.onAccentChange} />
               </div>
               <div className="settings-row">
                 <span className="settings-row-label">{t("Start At Login")}</span>
@@ -681,28 +659,13 @@ function CoreViewContent({ host }: { host: DesktopHost }) {
   );
 }
 
-export function PreferencesView(props: {
-  theme: ThemePreference;
-  onThemeChange: (theme: ThemePreference) => void;
-  accent: AccentPreference;
-  onAccentChange: (accent: AccentPreference) => void;
-}) {
+export function PreferencesView() {
   const { t } = useI18n();
   return (
     <div className="page">
       <SettingsPageHeader title={t("Preferences")} />
       <div className="settings-stack">
         <div className={styles.settingsList}>
-          <div className="settings-row">
-            <Icon name="brightness_auto" size={15} />
-            <span className="settings-row-label">{t("Appearance")}</span>
-            <ThemeSelect theme={props.theme} onChange={props.onThemeChange} />
-          </div>
-          <div className="settings-row">
-            <Icon name="palette" size={15} />
-            <span className="settings-row-label">{t("Theme")}</span>
-            <ThemeMenu accent={props.accent} onChange={props.onAccentChange} />
-          </div>
           <div className="settings-row">
             <Icon name="language" size={15} />
             <span className="settings-row-label">{t("Language")}</span>

@@ -49,11 +49,19 @@ import {
 } from "./components/DesktopToolbar";
 import { Icon, type IconName } from "./components/Icon";
 import { ToolbarSlotsProvider } from "./components/PageHeader";
-import { Brand, Button, Dialog, IconButton, Spinner, StateDot } from "./components/ui";
+import { Brand, Button, Dialog, IconButton, Select, Spinner, StateDot } from "./components/ui";
+import {
+  redesignModeFor,
+  RedesignModeProvider,
+  useRedesignDocument,
+  useRedesignMode,
+} from "./app/redesign";
+import { RedesignConnections } from "./redesign/Connections";
+import { RedesignDashboard } from "./redesign/Dashboard";
+import { RedesignSetupShell, RedesignShell, ReconnectPill } from "./redesign/Shell";
 import { SSH_DEFAULT_TERMINAL_TYPE, SSH_DEFAULT_USERNAME } from "./lib/tailscaleSSH";
 import { loadStoredString, saveStoredString } from "./lib/storage";
 import { ConnectionErrorView } from "./views/ConnectionErrorView";
-import { ConnectionsView } from "./views/ConnectionsView";
 import { DesktopSetupView } from "./views/DesktopSetupView";
 import {
   CrashReportDetailView,
@@ -80,7 +88,6 @@ import {
   powerReportFileDisplayName,
   powerReportTitle,
 } from "./views/reportFormat";
-import { OverviewView } from "./views/OverviewView";
 import {
   ImportProfileFileDialog,
   ImportRemoteProfileDialog,
@@ -386,12 +393,17 @@ const DESKTOP_ACTIVE_KEY = "desktop-active-server";
 
 export function App(props: { desktop?: DesktopHost } = {}) {
   const desktop = props.desktop ?? null;
+  const isMobile = useIsMobile();
+  const mode = redesignModeFor(desktop !== null, isMobile);
+  useRedesignDocument(mode);
   return (
     <I18nProvider>
-      <DesktopHostContext.Provider value={desktop}>
-        {desktop !== null ? <DesktopApp host={desktop} /> : <WebApp />}
-        <GlobalErrorDialog />
-      </DesktopHostContext.Provider>
+      <RedesignModeProvider mode={mode}>
+        <DesktopHostContext.Provider value={desktop}>
+          {desktop !== null ? <DesktopApp host={desktop} /> : <WebApp />}
+          <GlobalErrorDialog />
+        </DesktopHostContext.Provider>
+      </RedesignModeProvider>
     </I18nProvider>
   );
 }
@@ -502,6 +514,7 @@ function WebApp() {
       server={activeServer}
       serversState={state.serversState}
       onServersChange={state.updateServers}
+      onSelectServer={(id) => state.updateServers({ ...state.serversState, activeId: id })}
       route={state.route}
       theme={state.theme}
       onThemeChange={state.updateTheme}
@@ -579,13 +592,15 @@ function DesktopApp(props: { host: DesktopHost }) {
     }
     return (
       <div className={styles.desktopRoot}>
-        <DesktopToolbar window picker={picker} />
-        <DesktopSetupView
-          host={host}
-          state={connection}
-          serversState={state.serversState}
-          onSelectServer={(server) => selectServer(server.id)}
-        />
+        <RedesignSetupShell>
+          <DesktopSetupView
+            host={host}
+            state={connection}
+            serversState={state.serversState}
+            picker={picker}
+            onSelectServer={(server) => selectServer(server.id)}
+          />
+        </RedesignSetupShell>
         <UpdatesGate host={host} />
       </div>
     );
@@ -610,6 +625,7 @@ function DesktopApp(props: { host: DesktopHost }) {
         }
         serversState={state.serversState}
         onServersChange={state.updateServers}
+        onSelectServer={selectServer}
         route={state.route}
         theme={state.theme}
         onThemeChange={state.updateTheme}
@@ -654,6 +670,7 @@ interface ShellProps {
   onExitRemote?: (alert?: string) => void;
   serversState: ServersState;
   onServersChange: (state: ServersState) => void;
+  onSelectServer?: (id: string) => void;
   route: Route;
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
@@ -688,6 +705,7 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
   const localHost = useLocalDesktopHost();
   const { t, language } = useI18n();
   const isMobile = useIsMobile();
+  const redesignMode = useRedesignMode();
   const route = props.route;
   const serviceStatus = useStream(api.serviceStatus);
   const groups = useStream(api.groups);
@@ -770,7 +788,6 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
     }
     const invisible =
       (route.page === "groups" && (!started || (groupsKnown && !hasGroups))) ||
-      (route.page === "connections" && !started) ||
       (isStartedOnlyToolsSubpage(route.page) && !started) ||
       (route.page === "tools/usbip" && capabilities.ready && !capabilities.supports("usbip")) ||
       (route.page === "tools/tailscale/taildrop" &&
@@ -869,11 +886,41 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
     </>
   );
 
-  const mainContent = (
-    <main className={styles.content}>
-      {route.page === "overview" && <OverviewView />}
+  const serverOptions = [
+    ...(props.desktopLocal !== undefined
+      ? [{ value: DESKTOP_LOCAL_SERVER.id, label: t("This Computer") }]
+      : []),
+    ...props.serversState.servers.map((server) => ({
+      value: server.id,
+      label: serverDisplayName(server),
+    })),
+  ];
+  const serverPicker =
+    serverOptions.length > 1 ? (
+      <Select
+        options={serverOptions}
+        value={props.server.id}
+        onChange={(id) => {
+          if (props.onSelectServer !== undefined) {
+            props.onSelectServer(id);
+          } else {
+            props.onServersChange({ ...props.serversState, activeId: id });
+          }
+        }}
+      />
+    ) : null;
+
+  const routeContent = (
+    <>
+      {route.page === "overview" && (
+        <RedesignDashboard
+          serverPicker={serverPicker}
+          serverName={serverDisplayName(props.server)}
+          serverType={props.desktopLocal === true ? t("Local") : t("Remote")}
+        />
+      )}
       {route.page === "groups" && <GroupsView />}
-      {route.page === "connections" && <ConnectionsView />}
+      {route.page === "connections" && <RedesignConnections />}
       {route.page === "logs" && <LogsView />}
       {route.page === "tools" && <ToolsView />}
       {route.page === "tools/network-quality" && <NetworkQualityView />}
@@ -905,23 +952,9 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
         <PowerReportFileView name={route.name} file={route.file} recordedAt={route.recordedAt} />
       )}
       {route.page === "settings" && <SettingsView />}
-      {route.page === "settings/app" && (
-        <AppSettingsView
-          theme={props.theme}
-          onThemeChange={props.onThemeChange}
-          accent={props.accent}
-          onAccentChange={props.onAccentChange}
-        />
-      )}
+      {route.page === "settings/app" && <AppSettingsView />}
       {route.page === "settings/core" && <CoreView />}
-      {route.page === "settings/preferences" && (
-        <PreferencesView
-          theme={props.theme}
-          onThemeChange={props.onThemeChange}
-          accent={props.accent}
-          onAccentChange={props.onAccentChange}
-        />
-      )}
+      {route.page === "settings/preferences" && <PreferencesView />}
       {route.page === "settings/preferences/terminal" && <TerminalConfigurationView />}
       {route.page === "settings/preferences/terminal/theme" && (
         <TerminalThemePickerView scheme={route.scheme} />
@@ -932,8 +965,29 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
       {route.page === "settings/servers" && (
         <ServersView serversState={props.serversState} onServersChange={props.onServersChange} />
       )}
-    </main>
+    </>
   );
+
+  const mainContent = <main className={styles.content}>{routeContent}</main>;
+
+  if (redesignMode === "compact" || redesignMode === "wide") {
+    return (
+      <CapabilitiesContext.Provider value={capabilities}>
+        <RedesignShell
+          page={route.page}
+          title={routeTitle(route, t, language)}
+          started={started}
+        >
+          {routeContent}
+        </RedesignShell>
+        <ReconnectPill compact={redesignMode === "compact"} />
+        {started && <DeprecatedWarningsGate />}
+        {localHost !== null && <ImportRemoteProfileDialog host={localHost} />}
+        {localHost !== null && <ImportProfileFileDialog host={localHost} />}
+        {localHost !== null && <TaildropSendRequestDialog host={localHost} />}
+      </CapabilitiesContext.Provider>
+    );
+  }
 
   return (
     <CapabilitiesContext.Provider value={capabilities}>
