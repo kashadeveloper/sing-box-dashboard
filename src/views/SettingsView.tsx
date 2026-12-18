@@ -80,9 +80,6 @@ export function SettingsView() {
               contextMenu={
                 host !== null ? (
                   <>
-                    <MenuLink href="https://sing-box.sagernet.org/changelog/">
-                      {t("Changelog")}
-                    </MenuLink>
                     <MenuLink href="https://sing-box.sagernet.org/configuration/">
                       {t("Configuration")}
                     </MenuLink>
@@ -92,16 +89,16 @@ export function SettingsView() {
             />
             <NavRow
               icon="code"
-              title={t("Source Code")}
+              title={t("Source Code") + " (fork)"}
               href={
                 host !== null
-                  ? "https://github.com/SagerNet/sing-box"
-                  : "https://github.com/SagerNet/sing-box-dashboard"
+                  ? "https://github.com/kashadeveloper/sing-box-for-desktop"
+                  : "https://github.com/kashadeveloper/sing-box-dashboard"
               }
               contextMenu={
                 host !== null ? (
-                  <MenuLink href="https://github.com/SagerNet/sing-box/releases">
-                    {t("Releases")}
+                  <MenuLink href="https://github.com/kashadeveloper/sing-box-dashboard/releases">
+                    {t("Releases") + " (fork)"}
                   </MenuLink>
                 ) : undefined
               }
@@ -286,6 +283,22 @@ function UpdateSettingsSection({ host }: { host: DesktopHost }) {
   const [githubToken, setGitHubToken] = useState("");
   const [githubTokenLoading, setGitHubTokenLoading] = useState(false);
   const [githubTokenSaving, setGitHubTokenSaving] = useState(false);
+  const [appVersion, setAppVersion] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (updates == null || !updates.supported) return;
+    let cancelled = false;
+    host
+      .appVersion()
+      .then((version) => {
+        if (!cancelled) setAppVersion(version);
+      })
+      .catch(showError);
+    return () => {
+      cancelled = true;
+    };
+  }, [host, updates]);
+
 
   if (updates === null || !updates.supported) {
     return null;
@@ -346,6 +359,10 @@ function UpdateSettingsSection({ host }: { host: DesktopHost }) {
               void host.updates.setTrack(track).catch(showError);
             }}
           />
+        </div>
+        <div className="settings-row">
+          <span className="settings-row-label">{t("Version")}</span>
+          <span className="nav-row-detail">{appVersion ?? "-"}</span>
         </div>
         <button type="button" className="settings-row" onClick={editGitHubToken}>
           <span className="settings-row-label">{t("GitHub Token")}</span>
