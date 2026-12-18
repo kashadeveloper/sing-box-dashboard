@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { proxyDisplayType, urlTestDelayTone } from "../api/format";
 import { useStream } from "../api/stream";
-import { useApi } from "../app/context";
+import { navigate, useApi } from "../app/context";
 import { showError } from "../app/errorStore";
 import { usePendingValue } from "../app/hooks";
 import { useI18n } from "../app/i18n";
@@ -21,7 +21,10 @@ export function GroupsView() {
 
   return (
     <div className="page">
-      <PageHeader title={t("Groups")} />
+      <PageHeader
+        title={t("Groups")}
+        back={{ label: t("Dashboard"), onClick: () => navigate("overview") }}
+      />
       <StreamStates
         snapshot={groups}
         loaded={groups.data.loaded}

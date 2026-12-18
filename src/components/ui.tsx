@@ -904,7 +904,14 @@ export function SecretInput(props: {
   );
 }
 
-export function Sparkline(props: { data: number[]; height?: number; color?: string; capacity?: number }) {
+export function Sparkline(props: {
+  data: number[];
+  height?: number;
+  color?: string;
+  capacity?: number;
+  fillOpacity?: number;
+  strokeWidth?: number;
+}) {
   const height = props.height ?? 46;
   const width = 300;
   const capacity = props.capacity ?? 30;
@@ -930,13 +937,13 @@ export function Sparkline(props: { data: number[]; height?: number; color?: stri
           <polygon
             points={`${points[0].split(",")[0]},${height} ${points.join(" ")} ${points[points.length - 1].split(",")[0]},${height}`}
             fill={color}
-            opacity="0.1"
+            opacity={props.fillOpacity ?? 0.1}
           />
           <polyline
             points={points.join(" ")}
             fill="none"
             stroke={color}
-            strokeWidth="1.8"
+            strokeWidth={props.strokeWidth ?? 1.8}
             strokeLinejoin="round"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"

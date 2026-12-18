@@ -30,7 +30,7 @@ export default {
   },
   overrides: [
     {
-      files: ["src/styles/globals.css"],
+      files: ["src/styles/globals.css", "src/styles/redesign.css"],
       rules: {
         "color-no-hex": null,
         "scale-unlimited/declaration-strict-value": null,

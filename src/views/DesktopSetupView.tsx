@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { Server, ServersState } from "../api/config";
 import { serverDisplayName } from "../api/config";
@@ -12,6 +12,7 @@ export function DesktopSetupView(props: {
   host: DesktopHost;
   state: DaemonConnectionState;
   serversState: ServersState;
+  picker?: ReactNode;
   onSelectServer: (server: Server) => void;
 }) {
   const { t } = useI18n();
@@ -61,6 +62,9 @@ export function DesktopSetupView(props: {
       <div className="setup">
         <div className="setup-panel">
           <Brand product={null} />
+          {props.picker !== undefined && (
+            <div className={styles.connectionErrorPicker}>{props.picker}</div>
+          )}
           <div className={styles.connectionErrorHeader}>
             <span className={styles.connectionErrorIcon}>
               {connecting ? <Spinner /> : <Icon name="cloud_off" size={22} />}

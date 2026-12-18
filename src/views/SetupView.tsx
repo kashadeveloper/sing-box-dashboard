@@ -10,7 +10,7 @@ import {
   ReachabilityIndicator,
   useServerReachability,
 } from "../components/ReachabilityIndicator";
-import { Brand, Button, Field, SecretInput, Spinner, ThemeMenu, ThemeSelect } from "../components/ui";
+import { Brand, Button, Field, SecretInput, Spinner } from "../components/ui";
 import { guessApiBaseUrl } from "../lib/connectivity";
 import { checkServerReachable } from "../lib/reachability";
 import styles from "./SetupView.module.css";
@@ -175,14 +175,6 @@ export function SetupView(props: {
           </Button>
         </form>
         <div className={styles.setupFooter}>
-          <div className="settings-row">
-            <span className="settings-row-label">{t("Appearance")}</span>
-            <ThemeSelect theme={props.theme} onChange={props.onThemeChange} />
-          </div>
-          <div className="settings-row">
-            <span className="settings-row-label">{t("Theme")}</span>
-            <ThemeMenu accent={props.accent} onChange={props.onAccentChange} openUp />
-          </div>
           <div className="settings-row">
             <span className="settings-row-label">{t("Language")}</span>
             <LanguageSelect />

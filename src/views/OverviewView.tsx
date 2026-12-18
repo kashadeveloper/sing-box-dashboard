@@ -210,7 +210,7 @@ function OverviewCards(props: { config: DashboardCardsConfig; host: DesktopHost 
   );
 }
 
-function CardManagementDialog(props: {
+export function CardManagementDialog(props: {
   config: DashboardCardsConfig;
   desktop: boolean;
   onChange: (config: DashboardCardsConfig) => void;

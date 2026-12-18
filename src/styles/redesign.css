@@ -1,0 +1,660 @@
+/* Redesign layer: compact desktop/mobile shell and wide web shell. */
+
+:root[data-redesign] {
+  --rd-bg: #151515;
+  --rd-surface: #1f1f1f;
+  --rd-inset: #1a1a1a;
+  --rd-border: #2c2c2c;
+  --rd-border-strong: #3a3a3a;
+  --rd-divider: #222;
+  --rd-chip: #2a2a2a;
+  --rd-chip-strong: #262626;
+  --rd-text: #f2f2f2;
+  --rd-text-secondary: #a0a0a0;
+  --rd-text-faint: #8a8a8a;
+  --rd-section: #9a9a9a;
+  --rd-icon: #a8a8a8;
+  --rd-accent: #5eead4;
+  --rd-accent-soft: rgb(94 234 212 / 12%);
+  --rd-accent-bg: #0f1a18;
+  --rd-accent-border: #1f4d45;
+  --rd-on-accent: #0b0b0b;
+  --rd-danger: #f28b82;
+  --rd-danger-soft: rgb(242 139 130 / 14%);
+  --rd-good: #5eead4;
+  --rd-good-soft: rgb(94 234 212 / 14%);
+  --rd-medium: #d3a45e;
+  --rd-medium-soft: rgb(211 164 94 / 16%);
+  --rd-bad: #db8a62;
+  --rd-bad-soft: rgb(219 138 98 / 16%);
+  --rd-info: #7fb4f0;
+  --rd-info-soft: rgb(127 180 240 / 14%);
+  --rd-purple: #b9a7e8;
+  --rd-bright: #fff;
+  --rd-scrim: rgb(0 0 0 / 60%);
+  --rd-shadow-card: 0 1px 2px rgb(0 0 0 / 28%);
+  --rd-shadow-overlay: 0 18px 56px rgb(0 0 0 / 55%);
+  --rd-font-sans:
+    "Inter Variable", "Inter", "Apple Color Emoji", "Noto Color Emoji", -apple-system,
+    blinkmacsystemfont, "Segoe UI", sans-serif;
+  --rd-font-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", "Apple Color Emoji", "Noto Color Emoji",
+    ui-monospace, "SF Mono", menlo, consolas, monospace;
+  --rd-text-2xs: 10px;
+  --rd-text-domain: 12.5px;
+  --rd-text-timer: 26px;
+  --rd-text-xs: 11px;
+  --rd-text-sm: 12px;
+  --rd-text-base: 13px;
+  --rd-text-md: 14px;
+  --rd-text-lg: 16px;
+  --rd-text-xl: 18px;
+  --rd-text-2xl: 22px;
+  --rd-text-3xl: 26px;
+  --rd-text-metric: 34px;
+  --rd-weight-normal: 400;
+  --rd-weight-medium: 500;
+  --rd-weight-semibold: 600;
+  --rd-weight-bold: 700;
+  --rd-header-height: 48px;
+  --rd-nav-height: 60px;
+  --rd-sidebar-width: 216px;
+  --rd-titlebar-inset: 88px;
+  --rd-control-height: 44px;
+  --rd-radius-card: 16px;
+  --rd-radius-row: 12px;
+  --rd-radius-chip: 6px;
+  --rd-radius-field: 12px;
+  --rd-radius-shell: 20px;
+
+  /* Re-map the legacy token set so existing views inherit the redesign. */
+  color-scheme: dark;
+  --font-sans: var(--rd-font-sans);
+  --font-serif: var(--rd-font-sans);
+  --font-mono: var(--rd-font-mono);
+  --bg: var(--rd-bg);
+  --surface: var(--rd-bg);
+  --card: var(--rd-surface);
+  --inset: var(--rd-inset);
+  --text: var(--rd-text);
+  --text-secondary: var(--rd-text-secondary);
+  --text-faint: var(--rd-text-faint);
+  --border: var(--rd-border);
+  --border-strong: var(--rd-border-strong);
+  --hover: var(--rd-chip-strong);
+  --accent: var(--rd-accent);
+  --accent-strong: var(--rd-accent);
+  --accent-soft: var(--rd-accent-soft);
+  --on-accent: var(--rd-on-accent);
+  --good: var(--rd-good);
+  --good-soft: var(--rd-good-soft);
+  --medium: var(--rd-medium);
+  --medium-soft: var(--rd-medium-soft);
+  --bad: var(--rd-bad);
+  --bad-soft: var(--rd-bad-soft);
+  --danger: var(--rd-danger);
+  --danger-soft: var(--rd-danger-soft);
+  --info: var(--rd-info);
+  --info-soft: var(--rd-info-soft);
+  --neutral-soft: var(--rd-chip-strong);
+  --highlight: rgb(94 234 212 / 22%);
+  --scrim: var(--rd-scrim);
+  --bright: var(--rd-bright);
+  --scrollbar-thumb: rgb(255 255 255 / 14%);
+  --scrollbar-thumb-hover: rgb(255 255 255 / 26%);
+  --shadow-card: var(--rd-shadow-card);
+  --shadow-control: none;
+  --shadow-overlay: var(--rd-shadow-overlay);
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-control: var(--rd-radius-field);
+  --radius-lg: 12px;
+  --radius-card: var(--rd-radius-card);
+  --radius-xl: var(--rd-radius-shell);
+  --control-height: var(--rd-control-height);
+  --text-2xs: var(--rd-text-2xs);
+  --text-xs: var(--rd-text-xs);
+  --text-sm: var(--rd-text-sm);
+  --text-base: var(--rd-text-base);
+  --text-md: var(--rd-text-md);
+  --text-lg: var(--rd-text-lg);
+  --text-xl: var(--rd-text-xl);
+  --text-2xl: var(--rd-text-2xl);
+  --text-3xl: var(--rd-text-3xl);
+  --weight-normal: var(--rd-weight-normal);
+  --weight-medium: var(--rd-weight-medium);
+  --weight-semibold: var(--rd-weight-semibold);
+  --weight-bold: var(--rd-weight-bold);
+  --sidebar-width: var(--rd-sidebar-width);
+}
+
+:root[data-redesign="compact"] {
+  --rd-page-inline: 16px;
+  --rd-page-top: 16px;
+  --rd-page-bottom: 24px;
+}
+
+:root[data-redesign="wide"] {
+  --rd-page-inline: 40px;
+  --rd-page-top: 28px;
+  --rd-page-bottom: 48px;
+}
+
+[data-redesign] body {
+  font-family: var(--rd-font-sans);
+  font-size: var(--rd-text-md);
+  color: var(--rd-text);
+  background: var(--rd-bg);
+}
+
+html[data-redesign],
+[data-redesign] body,
+[data-redesign] #root {
+  height: 100%;
+}
+
+[data-redesign] ::selection {
+  background: var(--rd-accent-soft);
+}
+
+[data-redesign] h1,
+[data-redesign] h2,
+[data-redesign] h3,
+[data-redesign] .page-title,
+[data-redesign] .text-title,
+[data-redesign] .text-title-3,
+[data-redesign] .setup-brand,
+[data-redesign] .dialog h3,
+[data-redesign] .drawer h3 {
+  font-family: var(--rd-font-sans);
+  letter-spacing: -0.01em;
+}
+
+[data-redesign] .page-title {
+  font-size: var(--rd-text-3xl);
+}
+
+[data-redesign] .text-title {
+  font-size: var(--rd-text-2xl);
+}
+
+[data-redesign] .text-title-3,
+[data-redesign] .setup-brand,
+[data-redesign] .dialog h3,
+[data-redesign] .drawer h3 {
+  font-size: var(--rd-text-xl);
+  font-weight: var(--rd-weight-semibold);
+}
+
+[data-redesign] .page {
+  padding: var(--rd-page-top) var(--rd-page-inline) var(--rd-page-bottom);
+  animation: none;
+}
+
+[data-redesign] .page-full {
+  height: 100%;
+  min-height: 0;
+  padding: var(--rd-page-top) var(--rd-page-inline) var(--rd-page-bottom);
+  animation: none;
+}
+
+[data-redesign="compact"] .page {
+  padding: var(--space-14) var(--space-16) var(--space-20);
+}
+
+[data-redesign="compact"] .page-full {
+  padding: var(--space-14) var(--space-16) var(--space-16);
+}
+
+[data-redesign] .page-header {
+  margin-bottom: var(--space-16);
+}
+
+[data-redesign] .list-section-title,
+[data-redesign] .drawer-section,
+[data-redesign] .menu-label {
+  padding: 0 var(--space-4) var(--space-8);
+  font-size: var(--rd-text-xs);
+  font-weight: var(--rd-weight-semibold);
+  color: var(--rd-section);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+[data-redesign] .settings-stack {
+  gap: var(--space-20);
+}
+
+[data-redesign="compact"] .settings-stack {
+  gap: var(--space-16);
+}
+
+[data-redesign] .settings-list,
+[data-redesign] .nav-list,
+[data-redesign] .card {
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-card);
+  box-shadow: none;
+}
+
+[data-redesign] .card {
+  padding: var(--space-16);
+}
+
+[data-redesign] .card-header {
+  margin-bottom: var(--space-12);
+  font-size: var(--rd-text-sm);
+  font-weight: var(--rd-weight-semibold);
+  color: var(--rd-text-secondary);
+}
+
+[data-redesign] .card-header > .icon {
+  color: var(--rd-icon);
+}
+
+[data-redesign] .nav-row {
+  min-height: 52px;
+  padding: var(--space-8) var(--space-16);
+  font-size: var(--rd-text-md);
+  font-weight: var(--rd-weight-medium);
+  color: var(--rd-text);
+}
+
+[data-redesign] .nav-row + .nav-row,
+[data-redesign] .settings-list > .settings-row + .settings-row,
+[data-redesign] .server-item + .server-item {
+  border-top: 1px solid var(--rd-border);
+}
+
+[data-redesign] .nav-row:hover:not(.static),
+[data-redesign] .menu-item:hover,
+[data-redesign] .server-item:hover {
+  background: var(--rd-chip-strong);
+}
+
+[data-redesign] .nav-row > .icon:first-child {
+  width: 18px;
+  height: 18px;
+  color: var(--rd-icon);
+}
+
+[data-redesign] .nav-row > .icon:last-child {
+  color: var(--rd-text-faint);
+}
+
+[data-redesign] .nav-row-detail {
+  font-family: var(--rd-font-mono);
+  font-size: var(--rd-text-xs);
+  color: var(--rd-text-faint);
+}
+
+[data-redesign] .settings-row {
+  min-height: 52px;
+  padding: var(--space-8) var(--space-16);
+  font-size: var(--rd-text-md);
+  font-weight: var(--rd-weight-medium);
+  border-bottom: 0;
+}
+
+[data-redesign] .settings-row-label {
+  font-size: var(--rd-text-md);
+  font-weight: var(--rd-weight-medium);
+}
+
+[data-redesign] .settings-row .icon-segmented,
+[data-redesign] .settings-row .menu-anchor > .button,
+[data-redesign] .settings-row .select.inline {
+  width: 168px;
+}
+
+[data-redesign] .data-line {
+  padding: var(--space-8) 0;
+  font-size: var(--rd-text-base);
+}
+
+[data-redesign] .data-line .label {
+  color: var(--rd-text-secondary);
+}
+
+[data-redesign] .data-line .value {
+  font-family: var(--rd-font-mono);
+  font-weight: var(--rd-weight-medium);
+  color: var(--rd-text);
+}
+
+[data-redesign] .detail-card {
+  padding: var(--space-2) var(--space-14);
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-card);
+  box-shadow: none;
+}
+
+[data-redesign] .detail-card .data-line {
+  padding: var(--space-10) 0;
+}
+
+[data-redesign] .detail-card .data-line + .data-line {
+  border-top: 1px solid var(--rd-border);
+}
+
+[data-redesign] .button {
+  height: var(--rd-control-height);
+  padding: 0 var(--space-16);
+  font-size: var(--rd-text-md);
+  font-weight: var(--rd-weight-semibold);
+  color: var(--rd-text);
+  background: var(--rd-chip-strong);
+  border: 1px solid transparent;
+  border-radius: var(--rd-radius-row);
+  box-shadow: none;
+}
+
+[data-redesign] .button:hover {
+  background: var(--rd-chip);
+}
+
+[data-redesign] .button.primary {
+  color: var(--rd-on-accent);
+  background: var(--rd-accent);
+}
+
+[data-redesign] .button.primary:hover {
+  background: var(--rd-accent);
+  filter: brightness(1.06);
+}
+
+[data-redesign] .button.primary:disabled {
+  color: var(--rd-text-faint);
+  background: var(--rd-chip);
+  opacity: 1;
+}
+
+[data-redesign] .button.danger {
+  color: var(--rd-danger);
+  background: var(--rd-danger-soft);
+}
+
+[data-redesign] .dialog .button:not(.primary, .danger) {
+  background: transparent;
+  border-color: var(--rd-border-strong);
+}
+
+[data-redesign] .icon-button {
+  width: var(--rd-control-height);
+  height: var(--rd-control-height);
+  color: var(--rd-icon);
+  border-radius: var(--rd-radius-row);
+}
+
+[data-redesign] .icon-button:hover {
+  color: var(--rd-text);
+  background: var(--rd-chip-strong);
+}
+
+[data-redesign] .icon-button.active {
+  color: var(--rd-accent);
+  background: var(--rd-accent-soft);
+}
+
+[data-redesign] .input,
+[data-redesign] .select {
+  height: var(--rd-control-height);
+  padding: 0 var(--space-12);
+  font-size: var(--rd-text-md);
+  color: var(--rd-text);
+  background: var(--rd-bg);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-field);
+  box-shadow: none;
+}
+
+[data-redesign] .input:focus,
+[data-redesign] .select:focus,
+[data-redesign] .input:focus-visible,
+[data-redesign] .select:focus-visible {
+  outline: 2px solid var(--rd-accent);
+  outline-offset: -1px;
+}
+
+[data-redesign] .search-input {
+  height: 40px;
+  padding: 0 var(--space-12);
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-field);
+}
+
+[data-redesign] .search-input .icon {
+  color: var(--rd-icon);
+}
+
+[data-redesign] .search-input input {
+  height: 100%;
+  font-size: var(--rd-text-md);
+  color: var(--rd-text);
+  outline: none;
+  background: transparent;
+  border: 0;
+}
+
+[data-redesign] .segmented {
+  height: var(--rd-control-height);
+  padding: var(--space-2);
+  background: var(--rd-bg);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-field);
+}
+
+[data-redesign] .segmented button {
+  font-size: var(--rd-text-sm);
+  font-weight: var(--rd-weight-semibold);
+  color: var(--rd-text-secondary);
+  border-radius: var(--rd-radius-chip);
+}
+
+[data-redesign] .segmented button.active {
+  color: var(--rd-text);
+  background: var(--rd-chip);
+  box-shadow: none;
+}
+
+[data-redesign] .badge {
+  padding: var(--space-2) var(--space-8);
+  font-family: var(--rd-font-mono);
+  font-size: var(--rd-text-2xs);
+  font-weight: var(--rd-weight-medium);
+  color: var(--rd-text-secondary);
+  letter-spacing: 0.04em;
+  background: var(--rd-chip);
+  border-radius: var(--rd-radius-chip);
+}
+
+[data-redesign] .badge.good,
+[data-redesign] .badge.accent {
+  color: var(--rd-accent);
+  background: var(--rd-accent-soft);
+}
+
+[data-redesign] .switch {
+  background: var(--rd-chip);
+}
+
+[data-redesign] .switch.on {
+  background: var(--rd-accent);
+}
+
+[data-redesign] .switch::after {
+  background: var(--rd-text-faint);
+}
+
+[data-redesign] .switch.on::after {
+  background: var(--rd-on-accent);
+}
+
+[data-redesign] .menu {
+  padding: var(--space-6);
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-row);
+  box-shadow: var(--rd-shadow-overlay);
+}
+
+[data-redesign] .menu-item {
+  padding: var(--space-8) var(--space-10);
+  font-size: var(--rd-text-base);
+  border-radius: var(--rd-radius-chip);
+}
+
+[data-redesign] .dialog {
+  width: min(480px, calc(100% - 40px));
+  padding: var(--space-20);
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-shell);
+  box-shadow: var(--rd-shadow-overlay);
+}
+
+[data-redesign] .dialog::backdrop {
+  background: var(--rd-scrim);
+}
+
+[data-redesign] .dialog h3 {
+  font-size: var(--rd-text-xl);
+  font-weight: var(--rd-weight-semibold);
+}
+
+[data-redesign] .drawer {
+  width: min(420px, 100%);
+  background: var(--rd-bg);
+  border-inline-start: 1px solid var(--rd-border);
+}
+
+[data-redesign] .drawer::backdrop {
+  background: var(--rd-scrim);
+}
+
+[data-redesign] .empty-state {
+  padding: var(--space-48) var(--space-20);
+  font-size: var(--rd-text-md);
+  color: var(--rd-text-faint);
+}
+
+[data-redesign] .banner {
+  padding: var(--space-10) var(--space-12);
+  font-size: var(--rd-text-sm);
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-row);
+}
+
+[data-redesign] .banner.error {
+  background: var(--rd-danger-soft);
+  border-color: transparent;
+}
+
+[data-redesign] .hint {
+  font-size: var(--rd-text-sm);
+  color: var(--rd-text-faint);
+}
+
+[data-redesign] .setup {
+  min-height: 100%;
+  padding: var(--space-20);
+  background: var(--rd-bg);
+}
+
+[data-redesign] .setup-panel {
+  width: min(380px, 100%);
+  padding: var(--space-24);
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-shell);
+  box-shadow: var(--rd-shadow-card);
+}
+
+[data-redesign] .setup-brand {
+  display: flex;
+  gap: var(--space-8);
+  align-items: baseline;
+  margin-bottom: var(--space-20);
+  font-size: var(--rd-text-2xl);
+  font-weight: var(--rd-weight-semibold);
+  color: var(--rd-text);
+}
+
+[data-redesign] .setup-brand small {
+  font-size: var(--rd-text-xs);
+  font-weight: var(--rd-weight-semibold);
+  color: var(--rd-text-faint);
+  letter-spacing: 0.08em;
+}
+
+[data-redesign] .field {
+  margin-bottom: var(--space-12);
+}
+
+[data-redesign] .field-label {
+  font-size: var(--rd-text-sm);
+  font-weight: var(--rd-weight-medium);
+  color: var(--rd-text-secondary);
+}
+
+[data-redesign] .reconnect-pill {
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-border);
+  box-shadow: var(--rd-shadow-card);
+}
+
+[data-redesign] .log-view {
+  padding: var(--space-10) var(--space-12);
+  font-family: var(--rd-font-mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  background: var(--rd-inset);
+  border: 1px solid var(--rd-border);
+  border-radius: var(--rd-radius-row);
+}
+
+[data-redesign] .toast,
+[data-redesign] .statusbar-tint {
+  background: var(--rd-bg);
+}
+
+/* Keep form controls from inheriting the light browser default inside the dark shell. */
+[data-redesign] input,
+[data-redesign] select,
+[data-redesign] textarea,
+[data-redesign] button {
+  color: inherit;
+  color-scheme: dark;
+}
+
+[data-redesign] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[data-redesign] ::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-xs);
+}
+
+[data-redesign] ::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+[data-redesign="compact"] .settings-list > .settings-row {
+  padding: var(--space-8) var(--space-16);
+}
+
+[data-redesign="wide"] .settings-list > .settings-row {
+  padding: var(--space-10) var(--space-16);
+}
+
+[data-redesign] .settings-row > .icon:first-child,
+[data-redesign] .nav-row > .icon:first-child {
+  color: var(--rd-icon);
+}

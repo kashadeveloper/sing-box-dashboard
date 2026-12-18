@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
     <meta name="color-scheme" content="light dark" />
     <!-- iOS 26 Safari ignores theme-color and samples #statusbar-tint instead. -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0f0f0" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181818" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#151515" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151515" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="sing-box" />
@@ -47,6 +47,8 @@
           }
         } catch (e) {}
       })();
+      document.documentElement.dataset.redesign =
+        window.matchMedia("(max-width: 720px)").matches ? "compact" : "wide";
       (function () {
         var lang = "en";
         try {
@@ -81,6 +83,12 @@
       })();
     </script>
     <title>sing-box dashboard</title>
+    <style>
+      html,
+      body {
+        background: #151515;
+      }
+    </style>
   </head>
   <body>
     <!-- iOS 26 Safari samples this fixed element for the status bar tint. -->

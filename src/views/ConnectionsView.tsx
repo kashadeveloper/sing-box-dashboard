@@ -293,7 +293,7 @@ const ConnectionRowView = memo(function ConnectionRowView(props: {
   );
 });
 
-function ConnectionDetailBody(props: { row: ConnectionRow; onClose: () => void }) {
+export function ConnectionDetailBody(props: { row: ConnectionRow; onClose: () => void }) {
   const api = useApi();
   const { t, language } = useI18n();
   const row = props.row;

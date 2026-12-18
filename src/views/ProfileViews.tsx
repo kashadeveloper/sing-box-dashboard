@@ -25,6 +25,7 @@ import {
   Toggle,
 } from "../components/ui";
 import { ProfileQRSDialog } from "./ProfileQRSDialog";
+import { RouteRulesDialog } from "./RouteRulesDialog";
 import styles from "./ProfileViews.module.css";
 import { cx } from "../lib/cx";
 import { createCheckScheduler, type CheckScheduler } from "../lib/checkScheduler";
@@ -129,7 +130,7 @@ function ShareMenuItems(props: {
   );
 }
 
-export function ProfileCard(props: { host: DesktopHost }) {
+export function ProfileCard(props: { host: DesktopHost; variant?: "default" | "compact" }) {
   const host = props.host;
   const { t } = useI18n();
   const { selectedId, profiles } = useDesktopProfiles(host);
@@ -138,6 +139,7 @@ export function ProfileCard(props: { host: DesktopHost }) {
   const [editing, setEditing] = useState(false);
   const [showingQR, setShowingQR] = useState(false);
   const [showingQRS, setShowingQRS] = useState(false);
+  const [showingRules, setShowingRules] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [importRequest, setImportRequest] = useState<{
     fileName: string;
@@ -167,6 +169,103 @@ export function ProfileCard(props: { host: DesktopHost }) {
       .catch(showError)
       .finally(() => setUpdating(false));
   };
+
+  const dialogs = (
+    <>
+      {picking && (
+        <ProfilePickerDialog
+          host={host}
+          onClose={() => setPicking(false)}
+          onCreate={() => {
+            setPicking(false);
+            setCreating(true);
+          }}
+          onImport={() => {
+            setPicking(false);
+            importFromFile();
+          }}
+        />
+      )}
+      {creating && <CreateProfileDialog host={host} onClose={() => setCreating(false)} />}
+      {importRequest !== null && (
+        <ProfileImportDialog
+          host={host}
+          request={importRequest}
+          onClose={() => setImportRequest(null)}
+        />
+      )}
+      {editing && selected !== null && (
+        <EditProfileDialog host={host} profile={selected} onClose={() => setEditing(false)} />
+      )}
+      {showingRules && selected !== null && (
+        <RouteRulesDialog host={host} profile={selected} onClose={() => setShowingRules(false)} />
+      )}
+      {showingQR && selected !== null && (
+        <ProfileQRDialog profile={selected} onClose={() => setShowingQR(false)} />
+      )}
+      {showingQRS && selected !== null && (
+        <ProfileQRSDialog host={host} profile={selected} onClose={() => setShowingQRS(false)} />
+      )}
+    </>
+  );
+
+  if (props.variant === "compact") {
+    return (
+      <>
+        <div className={styles.profileCompact}>
+          <button
+            type="button"
+            className={styles.profileCompactSelector}
+            aria-label={t("Select Profile")}
+            onClick={() => setPicking(true)}
+          >
+            <Icon name="folder" size={17} />
+            <span className={styles.profileCompactText}>
+              <span className={styles.profileCompactName}>
+                {selected?.name ?? t("Select Profile")}
+              </span>
+              <span className={styles.profileCompactType}>
+                {selected !== null ? (
+                  <ProfileTypeLabel type={selected.type} />
+                ) : profiles.length === 0 ? (
+                  t("Empty profiles")
+                ) : (
+                  t("Select Profile")
+                )}
+              </span>
+            </span>
+            <Icon name="unfold_more" size={15} />
+          </button>
+          {selected !== null && (
+            <div className={styles.profileCompactActions}>
+              <IconButton title={t("Edit")} onClick={() => setEditing(true)}>
+                <Icon name="edit" size={16} />
+              </IconButton>
+              <IconButton title={t("Route Rules")} onClick={() => setShowingRules(true)}>
+                <Icon name="route" size={16} />
+              </IconButton>
+              {selected.type === "remote" && (
+                <IconButton title={t("Update")} disabled={updating} onClick={updateRemote}>
+                  <span className={updating ? styles.spin : undefined}>
+                    <Icon name="sync" size={16} />
+                  </span>
+                </IconButton>
+              )}
+              <OthersMenu icon="share">
+                <ShareMenuItems
+                  host={host}
+                  profile={selected}
+                  onShowQR={() => setShowingQR(true)}
+                  onShowQRS={() => setShowingQRS(true)}
+                />
+              </OthersMenu>
+            </div>
+          )}
+        </div>
+        {dialogs}
+      </>
+    );
+  }
 
   return (
     <Card
@@ -203,6 +302,9 @@ export function ProfileCard(props: { host: DesktopHost }) {
                 <IconButton title={t("Edit")} onClick={() => setEditing(true)}>
                   <Icon name="edit" size={16} />
                 </IconButton>
+                <IconButton title={t("Route Rules")} onClick={() => setShowingRules(true)}>
+                  <Icon name="route" size={16} />
+                </IconButton>
                 {selected.type === "remote" && (
                   <IconButton title={t("Update")} disabled={updating} onClick={updateRemote}>
                     <span className={updating ? styles.spin : undefined}>
@@ -223,29 +325,17 @@ export function ProfileCard(props: { host: DesktopHost }) {
           )}
         </>
       )}
-      {picking && <ProfilePickerDialog host={host} onClose={() => setPicking(false)} />}
-      {creating && <CreateProfileDialog host={host} onClose={() => setCreating(false)} />}
-      {importRequest !== null && (
-        <ProfileImportDialog
-          host={host}
-          request={importRequest}
-          onClose={() => setImportRequest(null)}
-        />
-      )}
-      {editing && selected !== null && (
-        <EditProfileDialog host={host} profile={selected} onClose={() => setEditing(false)} />
-      )}
-      {showingQR && selected !== null && (
-        <ProfileQRDialog profile={selected} onClose={() => setShowingQR(false)} />
-      )}
-      {showingQRS && selected !== null && (
-        <ProfileQRSDialog host={host} profile={selected} onClose={() => setShowingQRS(false)} />
-      )}
+      {dialogs}
     </Card>
   );
 }
 
-function ProfilePickerDialog(props: { host: DesktopHost; onClose: () => void }) {
+function ProfilePickerDialog(props: {
+  host: DesktopHost;
+  onClose: () => void;
+  onCreate?: () => void;
+  onImport?: () => void;
+}) {
   const host = props.host;
   const { t } = useI18n();
   const { selectedId, profiles } = useDesktopProfiles(host);
@@ -306,15 +396,31 @@ function ProfilePickerDialog(props: { host: DesktopHost; onClose: () => void }) 
     <Dialog onClose={props.onClose} className={styles.profilePickerDialog}>
       <h3 className={styles.profilePickerHeader}>
         {t("Profiles")}
-        {profiles.length > 0 && (
-          <IconButton
-            title={editing ? t("Done") : t("Edit")}
-            active={editing}
-            onClick={() => setEditing(!editing)}
-          >
-            <Icon name={editing ? "check" : "edit"} size={16} />
-          </IconButton>
-        )}
+        <span className={styles.profilePickerHeaderActions}>
+          {(props.onCreate !== undefined || props.onImport !== undefined) && (
+            <OthersMenu icon="add">
+              {props.onImport !== undefined && (
+                <MenuItem icon="download" onSelect={props.onImport}>
+                  {t("Import from File")}
+                </MenuItem>
+              )}
+              {props.onCreate !== undefined && (
+                <MenuItem icon="edit" onSelect={props.onCreate}>
+                  {t("Create Manually")}
+                </MenuItem>
+              )}
+            </OthersMenu>
+          )}
+          {profiles.length > 0 && (
+            <IconButton
+              title={editing ? t("Done") : t("Edit")}
+              active={editing}
+              onClick={() => setEditing(!editing)}
+            >
+              <Icon name={editing ? "check" : "edit"} size={16} />
+            </IconButton>
+          )}
+        </span>
       </h3>
       <div className={styles.profileList} ref={listRef}>
         {profiles.map((profile, index) => (
@@ -562,21 +668,16 @@ function EditProfileDialog(props: {
           )}
         </>
       )}
+      <Button
+        className={styles.editContentButton}
+        onClick={() => props.host.profileEditor.openWindow(profile.id, profile.type === "remote")}
+      >
+        <Icon name="code" size={16} />
+        {profile.type === "remote" ? t("View Content") : t("Edit Content")}
+      </Button>
       <div className="row-actions dialog-actions">
-        <Button
-          style={{ marginInlineEnd: "auto" }}
-          onClick={() => props.host.profileEditor.openWindow(profile.id, profile.type === "remote")}
-        >
-          {profile.type === "remote" ? t("View Content") : t("Edit Content")}
-        </Button>
-        <Button onClick={requestClose}>
-          {t("Cancel")}
-        </Button>
-        <Button
-          variant="primary"
-          disabled={busy || !changed || name.trim() === ""}
-          onClick={save}
-        >
+        <Button onClick={requestClose}>{t("Cancel")}</Button>
+        <Button variant="primary" disabled={busy || !changed || name.trim() === ""} onClick={save}>
           {t("Save")}
         </Button>
       </div>
