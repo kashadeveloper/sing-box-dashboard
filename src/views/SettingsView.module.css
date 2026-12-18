@@ -34,6 +34,17 @@
   color: var(--danger);
 }
 
+:global(.settings-row) .port-input {
+  width: 150px;
+  font-family: var(--font-mono);
+  text-align: end;
+}
+
+:global(html[data-redesign]) :global(.settings-row) .port-input {
+  width: 95px;
+  text-align: center;
+}
+
 button:global(.settings-row).action-row {
   color: var(--accent);
 }

@@ -35,6 +35,7 @@ const ICONS = {
   network_check: "outlined",
   swap_horiz: "filled",
   hub: "outlined",
+  api: "outlined",
   open_in_new: "filled",
   qr_code: "filled",
   stop: "filled",

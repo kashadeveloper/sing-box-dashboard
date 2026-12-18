@@ -131,6 +131,12 @@ export interface DesktopUpdatesState {
   downloadProgress: number;
 }
 
+export interface DesktopApiState {
+  enabled: boolean;
+  port: number;
+  listening: boolean;
+}
+
 export interface DesktopSettingsState {
   speedMode: DesktopSpeedMode;
   openAtLogin: boolean;
@@ -319,6 +325,13 @@ export interface DesktopHost {
     decodeData(data: Uint8Array): Promise<{ name: string }>;
     exportData(id: string): Promise<boolean>;
     encodeData(id: string): Promise<Uint8Array>;
+  };
+  api: {
+    getState(): Promise<DesktopApiState>;
+    setEnabled(enabled: boolean): Promise<void>;
+    setPort(port: number): Promise<void>;
+    regenerateToken(): Promise<void>;
+    copyConnectionString(): Promise<void>;
   };
   settings: {
     get(): Promise<DesktopSettingsState>;

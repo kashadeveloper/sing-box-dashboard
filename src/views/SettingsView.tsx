@@ -13,7 +13,7 @@ import { formatBytes } from "../api/format";
 import { useStream } from "../api/stream";
 import { navigate, useApi } from "../app/context";
 import { useDesktopHost, useLocalDesktopHost } from "../app/desktop";
-import type { DesktopHost, DesktopSettingsState, DesktopUpdateTrack } from "../app/desktop";
+import type { DesktopApiState, DesktopHost, DesktopSettingsState, DesktopUpdateTrack } from "../app/desktop";
 import {
   loadDisableDeprecatedWarnings,
   saveDisableDeprecatedWarnings,
@@ -62,6 +62,13 @@ export function SettingsView() {
               icon="memory"
               title={t("Core")}
               onClick={() => navigate("settings/core")}
+            />
+          )}
+          {host !== null && (
+            <NavRow
+              icon="api"
+              title={t("API")}
+              onClick={() => navigate("settings/api")}
             />
           )}
           <NavRow
@@ -116,6 +123,187 @@ export function AppSettingsView() {
     return null;
   }
   return <AppSettingsContent host={host} />;
+}
+
+export function ApiSettingsView() {
+  const host = useDesktopHost();
+  if (host === null) {
+    return null;
+  }
+  return <ApiSettingsContent host={host} />;
+}
+
+function ApiSettingsContent({ host }: { host: DesktopHost }) {
+  const { t } = useI18n();
+  const [apiState, setApiState] = useState<DesktopApiState | null>(null);
+  const [portInput, setPortInput] = useState("");
+  const [savingEnabled, setSavingEnabled] = useState(false);
+  const [savingPort, setSavingPort] = useState(false);
+  const [regeneratingToken, setRegeneratingToken] = useState(false);
+  const [tokenCopied, setTokenCopied] = useState(false);
+  const copyResetTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyResetTimer.current !== null) {
+        window.clearTimeout(copyResetTimer.current);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    let stale = false;
+    host.api
+      .getState()
+      .then((value) => {
+        if (!stale) {
+          setApiState(value);
+          setPortInput(String(value.port));
+        }
+      })
+      .catch(showError);
+    return () => {
+      stale = true;
+    };
+  }, [host]);
+
+  const refreshState = () =>
+    host.api
+      .getState()
+      .then(setApiState)
+      .catch(showError);
+
+  const toggleEnabled = () => {
+    if (apiState === null) {
+      return;
+    }
+    const value = !apiState.enabled;
+    setApiState({ ...apiState, enabled: value });
+    setSavingEnabled(true);
+    host.api
+      .setEnabled(value)
+      .then(refreshState)
+      .catch((error) => {
+        showError(error);
+        return refreshState();
+      })
+      .finally(() => setSavingEnabled(false));
+  };
+
+  const commitPort = () => {
+    if (apiState === null || savingPort) {
+      return;
+    }
+    const value = Number(portInput);
+    if (value === apiState.port) {
+      return;
+    }
+    setSavingPort(true);
+    host.api
+      .setPort(value)
+      .then(() => host.api.getState())
+      .then((next) => {
+        setApiState(next);
+        setPortInput(String(next.port));
+      })
+      .catch((error) => {
+        showError(error);
+        setPortInput(String(apiState.port));
+      })
+      .finally(() => setSavingPort(false));
+  };
+
+  const regenerateToken = () => {
+    setRegeneratingToken(true);
+    host.api
+      .regenerateToken()
+      .catch(showError)
+      .finally(() => setRegeneratingToken(false));
+  };
+
+  const copyConnectionString = () => {
+    host.api
+      .copyConnectionString()
+      .then(() => {
+        setTokenCopied(true);
+        if (copyResetTimer.current !== null) {
+          window.clearTimeout(copyResetTimer.current);
+        }
+        copyResetTimer.current = window.setTimeout(() => {
+          setTokenCopied(false);
+          copyResetTimer.current = null;
+        }, 700);
+      })
+      .catch(showError);
+  };
+
+  return (
+    <div className="page">
+      <SettingsPageHeader title={t("API")} />
+      <div className="settings-stack">
+        {apiState === null ? (
+          <Spinner />
+        ) : (
+          <div className={styles.settingsList}>
+            <div className="settings-row">
+              <span className="settings-row-label">{t("Start Automatically")}</span>
+              <button
+                type="button"
+                className={apiState.enabled ? "switch on" : "switch"}
+                role="switch"
+                aria-checked={apiState.enabled}
+                aria-label={t("Start Automatically")}
+                disabled={savingEnabled}
+                onClick={toggleEnabled}
+              />
+            </div>
+            <div className="settings-row">
+              <span className="settings-row-label">{t("Port")}</span>
+              <input
+                className={cx("input", styles.portInput)}
+                value={portInput}
+                inputMode="numeric"
+                aria-label={t("Port")}
+                disabled={savingPort}
+                onChange={(event) => setPortInput(event.target.value)}
+                onBlur={commitPort}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.currentTarget.blur();
+                  }
+                }}
+              />
+            </div>
+            <div className="settings-row">
+              <span className="settings-row-label">{t("Access Token")}</span>
+              <IconButton
+                title={t("Copy")}
+                aria-label={t("Copy")}
+                active={tokenCopied}
+                className={tokenCopied ? styles.copyButtonCopied : undefined}
+                onClick={copyConnectionString}
+              >
+                <Icon name={tokenCopied ? "check" : "content_copy"} size={16} />
+              </IconButton>
+            </div>
+            <button
+              type="button"
+              className={cx("settings-row", styles.destructiveRow)}
+              disabled={regeneratingToken}
+              onClick={regenerateToken}
+            >
+              <span className="settings-row-label">{t("Regenerate Token")}</span>
+              {regeneratingToken && <Spinner />}
+            </button>
+            <button type="button" className={cx("settings-row", styles.actionRow)}>
+              <span className="settings-row-label">{t("Restart Server")}</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function AppSettingsContent({ host }: { host: DesktopHost }) {

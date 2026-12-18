@@ -94,6 +94,7 @@ import {
   ProfileContentWindow,
 } from "./views/ProfileViews";
 import {
+  ApiSettingsView,
   AppSettingsView,
   CoreView,
   PreferencesView,
@@ -140,6 +141,7 @@ export type Route =
   | { page: "tools/openvpn"; tag: string }
   | { page: "settings" }
   | { page: "settings/app" }
+  | { page: "settings/api" }
   | { page: "settings/core" }
   | { page: "settings/preferences" }
   | { page: "settings/preferences/terminal" }
@@ -258,6 +260,8 @@ function routeFromHash(locationHash: string): Route {
       switch (segments[1]) {
         case "app":
           return { page: "settings/app" };
+        case "api":
+          return { page: "settings/api" };
         case "core":
           return { page: "settings/core" };
         case "preferences":
@@ -360,6 +364,8 @@ function routeTitle(route: Route, t: Translate, language: string): string {
       return t("Settings");
     case "settings/app":
       return t("App");
+    case "settings/api":
+      return t("API");
     case "settings/core":
       return t("Core");
     case "settings/preferences":
@@ -953,6 +959,7 @@ function ShellContent(props: ShellProps & { onRetry: () => void }) {
       )}
       {route.page === "settings" && <SettingsView />}
       {route.page === "settings/app" && <AppSettingsView />}
+      {route.page === "settings/api" && <ApiSettingsView />}
       {route.page === "settings/core" && <CoreView />}
       {route.page === "settings/preferences" && <PreferencesView />}
       {route.page === "settings/preferences/terminal" && <TerminalConfigurationView />}
