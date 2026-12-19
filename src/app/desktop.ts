@@ -137,6 +137,19 @@ export interface DesktopApiState {
   listening: boolean;
 }
 
+export interface DesktopApiRequestLogEntry {
+  id: number;
+  timestamp: number;
+  method: string;
+  path: string;
+  status: number;
+  durationMs: number;
+}
+
+export type DesktopApiRequestLogEvent =
+  | { type: "append"; entries: DesktopApiRequestLogEntry[] }
+  | { type: "reset" };
+
 export interface DesktopSettingsState {
   speedMode: DesktopSpeedMode;
   openAtLogin: boolean;
@@ -332,6 +345,11 @@ export interface DesktopHost {
     setPort(port: number): Promise<void>;
     regenerateToken(): Promise<void>;
     copyConnectionString(): Promise<void>;
+    getRequestLog(): Promise<DesktopApiRequestLogEntry[]>;
+    clearRequestLog(): Promise<void>;
+    onRequestLogChanged(
+      listener: (event: DesktopApiRequestLogEvent) => void,
+    ): () => void;
   };
   settings: {
     get(): Promise<DesktopSettingsState>;

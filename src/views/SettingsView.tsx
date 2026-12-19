@@ -9,11 +9,17 @@ import {
   type Server,
   type ServersState,
 } from "../api/config";
-import { formatBytes } from "../api/format";
+import { formatBytes, formatClockTime, formatDurationMs } from "../api/format";
 import { useStream } from "../api/stream";
 import { navigate, useApi } from "../app/context";
 import { useDesktopHost, useLocalDesktopHost } from "../app/desktop";
-import type { DesktopApiState, DesktopHost, DesktopSettingsState, DesktopUpdateTrack } from "../app/desktop";
+import type {
+  DesktopApiRequestLogEntry,
+  DesktopApiState,
+  DesktopHost,
+  DesktopSettingsState,
+  DesktopUpdateTrack,
+} from "../app/desktop";
 import {
   loadDisableDeprecatedWarnings,
   saveDisableDeprecatedWarnings,
@@ -24,7 +30,7 @@ import { LanguageSelect, useI18n } from "../app/i18n";
 import { Icon } from "../components/Icon";
 import { PageHeader } from "../components/PageHeader";
 import { ReachabilityIndicator, useServerReachability } from "../components/ReachabilityIndicator";
-import { Button, Dialog, Field, IconButton, MenuItem, MenuLink, NavRow, SecretInput, Select, Spinner, useContextMenu } from "../components/ui";
+import { AdaptiveSegmented, Button, Dialog, EmptyState, Field, IconButton, MenuItem, MenuLink, NavRow, SecretInput, Select, Spinner, useContextMenu } from "../components/ui";
 import {
   DEFAULT_DARK_THEME_NAME,
   DEFAULT_LIGHT_THEME_NAME,
@@ -135,6 +141,7 @@ export function ApiSettingsView() {
 
 function ApiSettingsContent({ host }: { host: DesktopHost }) {
   const { t } = useI18n();
+  const [tab, setTab] = useState<"settings" | "logs">("settings");
   const [apiState, setApiState] = useState<DesktopApiState | null>(null);
   const [portInput, setPortInput] = useState("");
   const [savingEnabled, setSavingEnabled] = useState(false);
@@ -242,65 +249,199 @@ function ApiSettingsContent({ host }: { host: DesktopHost }) {
     <div className="page">
       <SettingsPageHeader title={t("API")} />
       <div className="settings-stack">
-        {apiState === null ? (
-          <Spinner />
-        ) : (
-          <div className={styles.settingsList}>
-            <div className="settings-row">
-              <span className="settings-row-label">{t("Start Automatically")}</span>
+        <AdaptiveSegmented
+          options={[
+            { value: "settings", label: t("Settings") },
+            { value: "logs", label: t("API Logs") },
+          ]}
+          value={tab}
+          onChange={(value) => setTab(value as "settings" | "logs")}
+        />
+        {tab === "settings" ? (
+          apiState === null ? (
+            <Spinner />
+          ) : (
+            <div className={styles.settingsList}>
+              <div className="settings-row">
+                <span className="settings-row-label">{t("Start Automatically")}</span>
+                <button
+                  type="button"
+                  className={apiState.enabled ? "switch on" : "switch"}
+                  role="switch"
+                  aria-checked={apiState.enabled}
+                  aria-label={t("Start Automatically")}
+                  disabled={savingEnabled}
+                  onClick={toggleEnabled}
+                />
+              </div>
+              <div className="settings-row">
+                <span className="settings-row-label">{t("Port")}</span>
+                <input
+                  className={cx("input", styles.portInput)}
+                  value={portInput}
+                  inputMode="numeric"
+                  aria-label={t("Port")}
+                  disabled={savingPort}
+                  onChange={(event) => setPortInput(event.target.value)}
+                  onBlur={commitPort}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.currentTarget.blur();
+                    }
+                  }}
+                />
+              </div>
+              <div className="settings-row">
+                <span className="settings-row-label">{t("Access Token")}</span>
+                <IconButton
+                  title={t("Copy")}
+                  aria-label={t("Copy")}
+                  active={tokenCopied}
+                  className={tokenCopied ? styles.copyButtonCopied : undefined}
+                  onClick={copyConnectionString}
+                >
+                  <Icon name={tokenCopied ? "check" : "content_copy"} size={16} />
+                </IconButton>
+              </div>
               <button
                 type="button"
-                className={apiState.enabled ? "switch on" : "switch"}
-                role="switch"
-                aria-checked={apiState.enabled}
-                aria-label={t("Start Automatically")}
-                disabled={savingEnabled}
-                onClick={toggleEnabled}
-              />
-            </div>
-            <div className="settings-row">
-              <span className="settings-row-label">{t("Port")}</span>
-              <input
-                className={cx("input", styles.portInput)}
-                value={portInput}
-                inputMode="numeric"
-                aria-label={t("Port")}
-                disabled={savingPort}
-                onChange={(event) => setPortInput(event.target.value)}
-                onBlur={commitPort}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.currentTarget.blur();
-                  }
-                }}
-              />
-            </div>
-            <div className="settings-row">
-              <span className="settings-row-label">{t("Access Token")}</span>
-              <IconButton
-                title={t("Copy")}
-                aria-label={t("Copy")}
-                active={tokenCopied}
-                className={tokenCopied ? styles.copyButtonCopied : undefined}
-                onClick={copyConnectionString}
+                className={cx("settings-row", styles.destructiveRow)}
+                disabled={regeneratingToken}
+                onClick={regenerateToken}
               >
-                <Icon name={tokenCopied ? "check" : "content_copy"} size={16} />
-              </IconButton>
+                <span className="settings-row-label">{t("Regenerate Token")}</span>
+                {regeneratingToken && <Spinner />}
+              </button>
+              <button type="button" className={cx("settings-row", styles.actionRow)}>
+                <span className="settings-row-label">{t("Restart Server")}</span>
+              </button>
             </div>
-            <button
-              type="button"
-              className={cx("settings-row", styles.destructiveRow)}
-              disabled={regeneratingToken}
-              onClick={regenerateToken}
-            >
-              <span className="settings-row-label">{t("Regenerate Token")}</span>
-              {regeneratingToken && <Spinner />}
-            </button>
-            <button type="button" className={cx("settings-row", styles.actionRow)}>
-              <span className="settings-row-label">{t("Restart Server")}</span>
-            </button>
-          </div>
+          )
+        ) : (
+          <ApiLogsPanel host={host} />
         )}
+      </div>
+    </div>
+  );
+}
+
+const MAX_API_LOG_ENTRIES = 500;
+
+function requestStatusClass(status: number): string | undefined {
+  if (status >= 500) {
+    return styles.logStatusError;
+  }
+  if (status >= 400) {
+    return styles.logStatusWarning;
+  }
+  if (status >= 300) {
+    return styles.logStatusInfo;
+  }
+  if (status >= 200) {
+    return styles.logStatusSuccess;
+  }
+  return undefined;
+}
+
+function ApiLogsPanel({ host }: { host: DesktopHost }) {
+  const { t } = useI18n();
+  const [entries, setEntries] = useState<DesktopApiRequestLogEntry[] | null>(null);
+  const [clearing, setClearing] = useState(false);
+  const viewRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let stale = false;
+    const unsubscribe = host.api.onRequestLogChanged((event) => {
+      if (event.type === "reset") {
+        setEntries([]);
+        return;
+      }
+      setEntries((current) => {
+        const next = [...(current ?? []), ...event.entries];
+        return next.length > MAX_API_LOG_ENTRIES
+          ? next.slice(next.length - MAX_API_LOG_ENTRIES)
+          : next;
+      });
+    });
+    host.api
+      .getRequestLog()
+      .then((log) => {
+        if (!stale) {
+          setEntries(log);
+        }
+      })
+      .catch(showError);
+    return () => {
+      stale = true;
+      unsubscribe();
+    };
+  }, [host]);
+
+  useEffect(() => {
+    if (entries !== null) {
+      const view = viewRef.current;
+      if (view) {
+        view.scrollTop = view.scrollHeight;
+      }
+    }
+  }, [entries]);
+
+  const clearLogs = () => {
+    setClearing(true);
+    host.api
+      .clearRequestLog()
+      .then(() => setEntries([]))
+      .catch(showError)
+      .finally(() => setClearing(false));
+  };
+
+  return (
+    <div className={styles.apiLogs}>
+      <div className={styles.logsToolbar}>
+        <span className={styles.logsCount}>
+          {t("Requests")}: {entries?.length ?? 0}
+        </span>
+        <Button
+          disabled={clearing || entries === null || entries.length === 0}
+          onClick={clearLogs}
+        >
+          {clearing ? <Spinner /> : <Icon name="delete" size={14} />}
+          {t("Clear Logs")}
+        </Button>
+      </div>
+      <div className={styles.logTable}>
+        <div className={styles.logHeader}>
+          <span>{t("Time")}</span>
+          <span>{t("Method")}</span>
+          <span>{t("Path")}</span>
+          <span>{t("Status")}</span>
+          <span className={styles.logDuration}>{t("Duration")}</span>
+        </div>
+        <div className={styles.logBody} ref={viewRef}>
+          {entries === null ? (
+            <div className={styles.logEmpty}>
+              <Spinner />
+            </div>
+          ) : entries.length === 0 ? (
+            <EmptyState icon="text_snippet">{t("No requests yet")}</EmptyState>
+          ) : (
+            entries.map((entry) => (
+              <div className={styles.logRow} key={entry.id}>
+                <span className={styles.logTime}>{formatClockTime(entry.timestamp)}</span>
+                <span className={styles.logMethod}>{entry.method}</span>
+                <span className={styles.logPath} title={entry.path}>
+                  {entry.path}
+                </span>
+                <span className={cx(styles.logStatus, requestStatusClass(entry.status))}>
+                  {entry.status}
+                </span>
+                <span className={styles.logDuration}>
+                  {formatDurationMs(entry.durationMs)}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );
